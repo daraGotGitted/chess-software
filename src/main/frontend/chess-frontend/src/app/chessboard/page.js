@@ -200,7 +200,7 @@ function Board({roomId = "s1"}) {
             return
         }
 
-        if (board[row][col] !== null && board[row][col].color === color) {
+        if (board[row][col] !== null && board[row][col].color === color && turn === color) {
             setSelectedPos([row, col])
             setValidMoves(getValidMoves(board, row, col))
         } else {
