@@ -3,6 +3,10 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    environment:
+      - DB_PATH=/app/data/chess.db
+    volumes:
+      - ./backend/data:/app/data
     container_name: chess-backend
     ports:
       - "8080:8080"
