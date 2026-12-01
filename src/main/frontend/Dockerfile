@@ -1,15 +1,18 @@
 FROM node:lts-alpine
 
-RUN mkdir -p /app
-
 WORKDIR /app
+
+ENV PORT=8080
+ENV HOSTNAME=0.0.0.0
 
 COPY chess-frontend/package*.json ./
 
-RUN npm install
+RUN npm ci --include=dev
 
 COPY ./chess-frontend .
 
-EXPOSE 8080
+RUN npm run build
 
-CMD npm run dev
+ENV NODE_ENV=production
+
+CMD ["npx", "next", "start", "-p", "3000", "-H", "0.0.0.0"]

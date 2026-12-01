@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './page.css'
 
 class Piece {
@@ -35,6 +35,18 @@ const initial_board = [
     [null, null, null, null, null, null, null, null],
     [pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn],
     [pieces_dict.white_tower, pieces_dict.white_horse, pieces_dict.white_bishop, pieces_dict.white_queen, pieces_dict.white_king, pieces_dict.white_bishop, pieces_dict.white_horse, pieces_dict.white_tower],
+]
+
+const reverse_initial_board = [
+    [pieces_dict.white_tower, pieces_dict.white_horse, pieces_dict.white_bishop, pieces_dict.white_queen, pieces_dict.white_king, pieces_dict.white_bishop, pieces_dict.white_horse, pieces_dict.white_tower],
+    [pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn, pieces_dict.white_pawn],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [pieces_dict.black_pawn, pieces_dict.black_pawn, pieces_dict.black_pawn, pieces_dict.black_pawn, pieces_dict.black_pawn, pieces_dict.black_pawn, pieces_dict.black_pawn, pieces_dict.black_pawn],
+    [pieces_dict.black_tower, pieces_dict.black_horse, pieces_dict.black_bishop, pieces_dict.black_queen, pieces_dict.black_king, pieces_dict.black_bishop, pieces_dict.black_horse, pieces_dict.black_tower],
+
 ]
 
 function getValidMoves(board, row, col) {
@@ -122,10 +134,42 @@ function getValidMoves(board, row, col) {
     return moves
 }
 
-function Board() {
+function Board({roomId = "s1"}) {
+    const [socket, setSocket] = useState(null);
+    const [color, setColor] = useState(null);
+    const [turn, setTurn] = useState("white");
     const [board, setBoard] = useState(initial_board)
     const [validMoves, setValidMoves] = useState([])
     const [selectedPos, setSelectedPos] = useState(null)
+
+    const toCanonical = (r, c) => (color === "black" ? [7 - r, 7 - c] : [r, c])
+
+    useEffect(() => {
+        const ws = new WebSocket(`ws://${window.location.host}/ws/room/s1`);
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data)
+            if(data.type === "ASSIGN_COLOR") {
+                setColor(data.color)
+            } else if (data.type === "MOVE") {
+                const { from, to } = data;
+                setBoard(prevBoard => {
+                    const nextBoard = prevBoard.map(r => [...r]);
+                    nextBoard[to[0]][to[1]] = nextBoard[from[0]][from[1]];
+                    nextBoard[from[0]][from[1]] = null;
+                    return nextBoard;
+                });
+                setTurn(prev => prev === "white" ? "black" : "white");
+            }
+        }
+
+        ws.onclose = () => {
+            console.log("WS closed")
+        }
+
+        setSocket(ws);
+        return () => ws.close();
+    }, [roomId])
 
     const isHighlighted = (r, c) => validMoves.some(([mr, mc]) => mr === r && mc === c)
 
@@ -138,7 +182,13 @@ function Board() {
             nextBoard[row][col] = movingPiece
             nextBoard[fromRow][fromCol] = null
 
-            setBoard(nextBoard)
+            socket.send(JSON.stringify({
+                type: "MOVE",
+                from: selectedPos,
+                to: [row, col],
+                color: color
+            }));
+
             setSelectedPos(null)
             setValidMoves([])
             return
@@ -150,7 +200,7 @@ function Board() {
             return
         }
 
-        if (board[row][col] !== null && board[row][col].color === "white") {
+        if (board[row][col] !== null && board[row][col].color === color) {
             setSelectedPos([row, col])
             setValidMoves(getValidMoves(board, row, col))
         } else {
@@ -159,19 +209,28 @@ function Board() {
         }
     }
 
+    const visualRows = [0, 1, 2, 3, 4, 5, 6, 7]
+    const visualCols = [0, 1, 2, 3, 4, 5, 6, 7]
+
     return (
         <table className="chess-board">
             <tbody>
-            {board.map((rowPieces, rIdx) => (
-                <tr key={rIdx + 1}>
-                    {rowPieces.map((piece, cIdx) => {
-                        const baseColor = (rIdx + cIdx) % 2 === 0 ? "light" : "dark"
+            {visualRows.map((vRow) => (
+                <tr key={vRow}>
+                    {visualCols.map((vCol) => {
+                        const [rIdx, cIdx] = toCanonical(vRow, vCol)
+                        const piece = board[rIdx][cIdx]
+
+                        const baseColor = (vRow + vCol) % 2 === 0 ? "light" : "dark"
                         const highlightClass = isHighlighted(rIdx, cIdx) ? "valid-move" : ""
                         const selectedClass = selectedPos?.[0] === rIdx && selectedPos?.[1] === cIdx ? "selected" : ""
 
+                        const rowLabel = color === "black" ? vRow + 1 : 8 - vRow
+                        const colLabel = ["a", "b", "c", "d", "e", "f", "g", "h"][color === "black" ? 7 - vCol : vCol]
+
                         return (
                             <td
-                                key={`${rIdx}-${cIdx}`}
+                                key={`${vRow}-${vCol}`}
                                 className={`${baseColor} ${highlightClass} ${selectedClass} relative`}
                                 onClick={() => handleCellClick(rIdx, cIdx)}
                             >
@@ -181,10 +240,8 @@ function Board() {
                                         alt={piece.type}
                                     />
                                 ) : <div className="w-[48px] h-[48px]"></div>}
-                                {cIdx == 0 ? <p className="absolute top-[calc(100%-8px)] right-[calc(100%+4px)] text-[16px]">{rIdx + 1}</p> : null}
-                                {rIdx == 7 ? <p className="absolute top-[calc(100%+8px+2px)] left-[calc(100%-16px)] text-[16px]">
-                                    {["a","b","c","d","e","f","g","h"][cIdx]}
-                                </p> : null}
+                                {vCol === 0 ? <p className="absolute top-[calc(100%-8px)] right-[calc(100%+4px)] text-[16px]">{rowLabel}</p> : null}
+                                {vRow === 7 ? <p className="absolute top-[calc(100%+8px+2px)] left-[calc(100%-16px)] text-[16px]">{colLabel}</p> : null}
                             </td>
                         )
                     })}

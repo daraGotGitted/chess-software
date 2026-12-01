@@ -1,1 +1,4 @@
 chess-frontend/node_modules
+chess-frontend/.next
+**/node_modules
+**/.next
