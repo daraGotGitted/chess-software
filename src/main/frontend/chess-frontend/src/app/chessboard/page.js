@@ -142,6 +142,7 @@ function Board() {
     const [board, setBoard] = useState(initial_board)
     const [validMoves, setValidMoves] = useState([])
     const [selectedPos, setSelectedPos] = useState(null)
+    const [gameReady, setGameReady] = useState(false);
     const searchParams = useSearchParams()
 
     const toCanonical = (r, c) => (color === "black" ? [7 - r, 7 - c] : [r, c])
@@ -155,8 +156,11 @@ function Board() {
             const data = JSON.parse(event.data)
             if(data.type === "ASSIGN_COLOR") {
                 setColor(data.color)
+            } else if (data.type === "ROOM_STATUS") {
+                setGameReady(data.ready)
             } else if (data.type === "MOVE") {
                 const { from, to } = data;
+                console.log(from, to)
                 setBoard(prevBoard => {
                     const nextBoard = prevBoard.map(r => [...r]);
                     nextBoard[to[0]][to[1]] = nextBoard[from[0]][from[1]];
@@ -178,6 +182,10 @@ function Board() {
     const isHighlighted = (r, c) => validMoves.some(([mr, mc]) => mr === r && mc === c)
 
     function handleCellClick(row, col) {
+        if(!gameReady) {
+            return
+        }
+
         if (selectedPos && isHighlighted(row, col)) {
             const [fromRow, fromCol] = selectedPos
             const movingPiece = board[fromRow][fromCol]

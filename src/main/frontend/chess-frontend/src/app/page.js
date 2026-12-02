@@ -26,11 +26,17 @@ function RoomOpenStatus({ room }) {
 function Rooms() {
     const [roomList, setRoomList] = useState([])
     useEffect(() => {
-        fetch("api/rooms").then(r => {
-            r.json().then(j => setRoomList(j))
-        })
-    }, [roomList])
-
+        const fetchRooms = () => {
+            fetch("api/rooms").then(r => {
+                r.json().then(j => setRoomList(j))
+            })
+        }
+        fetchRooms()
+        const intervalId = setInterval(fetchRooms, 5000)
+        return () => {
+            clearInterval(intervalId)
+        }
+    }, [])
 
     return (
         <table>
@@ -41,7 +47,7 @@ function Rooms() {
                 <th>Open</th>
             </tr>
             {roomList.map(e => (
-                <tr key={e.name}>
+                <tr key={e.name} onClick={() => {window.open(`/chessboard?room=${e.name}`)}}>
                     <td>{e.name}</td>
                     <td>{e.owner}</td>
                     <td> <RoomOpenStatus room={e.name}></RoomOpenStatus> </td>
@@ -56,7 +62,9 @@ function CreateRoom({snr, user}) {
     const [content, setContent] = useState("")
 
     function handleClick() {
-
+        fetch(`/api/rooms?room=${content}&owner=${user}`, {"method":"post"})
+        snr(false)
+        window.open(`/chessboard?room=${content}`)
     }
 
     return (
@@ -91,7 +99,7 @@ function RoomList({u}) {
             <div>
                 <Rooms></Rooms>
                 <button onClick={() => {setNewRoom(true)}}>New room</button>
-                {newRoom ? <CreateRoom snr={setNewRoom}></CreateRoom> : null}
+                {newRoom ? <CreateRoom snr={setNewRoom} user={u}></CreateRoom> : null}
             </div>
         </div>
     )

@@ -22,11 +22,16 @@ public class ChessDB {
         return r;
     }
 
-    public static void addTest(int id) throws SQLException {
-        PreparedStatement s = conn.prepareStatement("INSERT INTO test VALUES (?)");
-        s.setInt(1, id);
+    public static void addRoom(String roomId, String owner) throws SQLException {
+        PreparedStatement s = conn.prepareStatement("INSERT INTO rooms(name, owner) VALUES (?, ?)");
+        s.setString(1, roomId);
+        s.setString(2, owner);
         s.executeUpdate();
     }
 
-
+    public static void removeRoom(String roomId) throws SQLException {
+        PreparedStatement s = conn.prepareStatement("DELETE FROM rooms WHERE name=(?)");
+        s.setString(1, roomId);
+        s.executeUpdate();
+    }
 }

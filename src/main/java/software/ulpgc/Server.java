@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import io.javalin.Javalin;
 import io.javalin.websocket.WsContext;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -19,11 +20,27 @@ public class Server {
     private final Map<String, List<WsContext>> rooms = new ConcurrentHashMap<>();
     private final Map<String, String> roomTurns = new ConcurrentHashMap<>();
 
+    private void broadcastRoomStatus(String roomId) {
+        List<WsContext> players = rooms.get(roomId);
+        int count = (players != null) ? players.size() : 0;
+        boolean ready = count == 2;
+        String statusMsg = String.format(
+                "{\"type\":\"ROOM_STATUS\",\"players\":%d,\"ready\":%b}",
+                count, ready
+        );
+        if (players != null) {
+            for (WsContext p : players) {
+                if (p.session.isOpen()) {
+                    p.send(statusMsg);
+                }
+            }
+        }
+    }
+
     public void run() {
         Javalin.create(config -> {
-            config.routes.get("api/test", ctx -> {
-                ctx.status(200);
-                ctx.result("Hello World");
+            config.jetty.modifyWebSocketServletFactory(wsFactory -> {
+                wsFactory.setIdleTimeout(Duration.ofMinutes(15));
             });
 
             config.routes.get("api/rooms", ctx -> {
@@ -35,10 +52,11 @@ public class Server {
             });
 
             config.routes.post("api/rooms", ctx -> {
-                String roomId = ctx.queryParam("roomId");
-                String owner = ctx.queryParam("roomId");
-
+                String roomId = ctx.queryParam("room");
+                String owner = ctx.queryParam("owner");
+                ChessDB.addRoom(roomId, owner);
                 ctx.status(200);
+                ctx.result("Added");
             });
 
             config.routes.get("api/room/{roomId}", ctx -> {
@@ -47,7 +65,8 @@ public class Server {
                 ctx.contentType("application/json");
                 if(players == null) {
                     ctx.status(404);
-                    ctx.result(String.format("{\"msg\":\"no room %s was found\"}", roomId));
+                    //ChessDB.removeRoom(roomId);
+                    ctx.result(String.format("{\"msg\":\"Room %s no longer exists\"}", roomId));
                     return;
                 }
                 ctx.status(200);
@@ -71,6 +90,7 @@ public class Server {
                     roomTurns.putIfAbsent(roomId, "white");
 
                     ctx.send(String.format("{\"type\":\"ASSIGN_COLOR\",\"color\":\"%s\"}", assignedColor));
+                    broadcastRoomStatus(roomId);
                 });
 
                 ws.onMessage(ctx -> {
@@ -94,10 +114,9 @@ public class Server {
                     List<WsContext> players = rooms.get(roomId);
                     if (players != null) {
                         players.remove(ctx);
-                        if (players.isEmpty()) {
-                            rooms.remove(roomId);
-                            roomTurns.remove(roomId);
-                        }
+                        ChessDB.removeRoom(roomId);
+                        rooms.remove(roomId);
+                        roomTurns.remove(roomId);
                     }
                 });
             });
