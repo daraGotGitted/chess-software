@@ -26,6 +26,34 @@ public class Server {
                 ctx.result("Hello World");
             });
 
+            config.routes.get("api/rooms", ctx -> {
+                ArrayList<Room> r = ChessDB.getRooms();
+                Gson g = new Gson();
+                String json = g.toJson(r);
+                ctx.status(200);
+                ctx.result(json);
+            });
+
+            config.routes.post("api/rooms", ctx -> {
+                String roomId = ctx.queryParam("roomId");
+                String owner = ctx.queryParam("roomId");
+
+                ctx.status(200);
+            });
+
+            config.routes.get("api/room/{roomId}", ctx -> {
+                String roomId = ctx.pathParam("roomId");
+                List<WsContext> players = rooms.get(roomId);
+                ctx.contentType("application/json");
+                if(players == null) {
+                    ctx.status(404);
+                    ctx.result(String.format("{\"msg\":\"no room %s was found\"}", roomId));
+                    return;
+                }
+                ctx.status(200);
+                ctx.result(String.format("{\"msg\":\"%d\"}", players.size()));
+            });
+
             config.routes.ws("ws/room/{roomId}", ws -> {
                 ws.onConnect(ctx -> {
                     String roomId = ctx.pathParam("roomId");

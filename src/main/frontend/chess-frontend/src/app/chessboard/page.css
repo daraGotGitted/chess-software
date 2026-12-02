@@ -24,10 +24,6 @@ img {
 .chess-board .light { background: #eeeed2; }
 .chess-board .dark { background: #769656; }
 
-table {
-    border: 1px solid black;
-}
-
 legend {
     margin-left: 2%;
 }

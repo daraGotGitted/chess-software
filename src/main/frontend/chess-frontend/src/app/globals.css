@@ -4,4 +4,12 @@
     body {
         background-color: #857446;
     }
+
+    table, th, td {
+        border: 1px solid black;
+    }
+
+    button {
+        border: 1px solid black
+    }
 }

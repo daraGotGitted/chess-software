@@ -8,6 +8,5 @@ public class Main {
         Server s = new Server();
         s.run();
         ChessDB.run();
-        ChessDB.addTest(4);
     }
 }

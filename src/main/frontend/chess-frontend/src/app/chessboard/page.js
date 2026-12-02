@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation';
 import './page.css'
 
 class Piece {
@@ -134,18 +135,21 @@ function getValidMoves(board, row, col) {
     return moves
 }
 
-function Board({roomId = "s1"}) {
+function Board() {
     const [socket, setSocket] = useState(null);
     const [color, setColor] = useState(null);
     const [turn, setTurn] = useState("white");
     const [board, setBoard] = useState(initial_board)
     const [validMoves, setValidMoves] = useState([])
     const [selectedPos, setSelectedPos] = useState(null)
+    const searchParams = useSearchParams()
 
     const toCanonical = (r, c) => (color === "black" ? [7 - r, 7 - c] : [r, c])
 
     useEffect(() => {
-        const ws = new WebSocket(`ws://${window.location.host}/ws/room/s1`);
+        const roomId = searchParams.get("room")
+
+        const ws = new WebSocket(`ws://${window.location.host}/ws/room/${roomId}`);
 
         ws.onmessage = (event) => {
             const data = JSON.parse(event.data)
@@ -169,7 +173,7 @@ function Board({roomId = "s1"}) {
 
         setSocket(ws);
         return () => ws.close();
-    }, [roomId])
+    }, [])
 
     const isHighlighted = (r, c) => validMoves.some(([mr, mc]) => mr === r && mc === c)
 
@@ -258,8 +262,9 @@ export default function Home() {
             <fieldset className="w-[25vw] h-[25vw] min-w-[450px] min-h-[450px] z-1 border-2 flex flex-row justify-center items-center">
                 <legend>Chessboard</legend>
                 <div className="">
-                    <Board />
-                </div>
+                    <Suspense fallback={<div className="w-[450px] h-[450px] flex items-center justify-center">Loading board...</div>}>
+                        <Board />
+                    </Suspense>                </div>
             </fieldset>
             <fieldset className="w-[15vw] h-[25vw] min-w-[200px] min-h-[450px] border-2">
                 <legend>Match</legend>
