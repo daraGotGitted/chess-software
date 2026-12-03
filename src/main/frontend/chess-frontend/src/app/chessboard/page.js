@@ -135,7 +135,7 @@ function getValidMoves(board, row, col) {
     return moves
 }
 
-function Board() {
+function Board({recordHook, record}) {
     const [socket, setSocket] = useState(null);
     const [color, setColor] = useState(null);
     const [turn, setTurn] = useState("white");
@@ -160,7 +160,7 @@ function Board() {
                 setGameReady(data.ready)
             } else if (data.type === "MOVE") {
                 const { from, to } = data;
-                console.log(from, to)
+                recordHook(prev => [...prev, {to, color: data.color, type: data.piece}])
                 setBoard(prevBoard => {
                     const nextBoard = prevBoard.map(r => [...r]);
                     nextBoard[to[0]][to[1]] = nextBoard[from[0]][from[1]];
@@ -198,7 +198,8 @@ function Board() {
                 type: "MOVE",
                 from: selectedPos,
                 to: [row, col],
-                color: color
+                color: color,
+                piece: movingPiece.type
             }));
 
             setSelectedPos(null)
@@ -264,18 +265,43 @@ function Board() {
     )
 }
 
+function MatchRecord({ record }) {
+    const searchParams = useSearchParams()
+
+    const owner = searchParams.get("owner")
+
+    return (
+        <div>
+            <h1 className="text-center">{owner}'s Match</h1>
+            <div className="grid grid-cols-2">
+                {record.map((e, index) => {
+                    const [r, c] = e.to
+                    const notation = `${e.type[0].toUpperCase()}${["a", "b", "c", "d", "e", "f", "g", "h"][c]}${8 - r}`
+                    return <p key={index}>{notation}</p>
+                })}
+            </div>
+        </div>
+    )
+}
+
 export default function Home() {
+    const [moveRecord, setMoveRecord] = useState([])
+
     return (
         <div className="flex flex-row min-h-screen justify-center items-center gap-2">
             <fieldset className="w-[25vw] h-[25vw] min-w-[450px] min-h-[450px] z-1 border-2 flex flex-row justify-center items-center">
                 <legend>Chessboard</legend>
                 <div className="">
                     <Suspense fallback={<div className="w-[450px] h-[450px] flex items-center justify-center">Loading board...</div>}>
-                        <Board />
-                    </Suspense>                </div>
+                        <Board recordHook={setMoveRecord} record={moveRecord}/>
+                    </Suspense>
+                </div>
             </fieldset>
             <fieldset className="w-[15vw] h-[25vw] min-w-[200px] min-h-[450px] border-2">
                 <legend>Match</legend>
+                <Suspense fallback={<div className="w-[450px] h-[450px] flex items-center justify-center">Loading board...</div>}>
+                    <MatchRecord record={moveRecord}></MatchRecord>
+                </Suspense>
             </fieldset>
         </div>
     )
