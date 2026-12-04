@@ -20,7 +20,10 @@ function RoomOpenStatus({ room }) {
     }, [room])
 
     if (open === null) return <span>...</span>
-    return <span>{open ? "T" : "F"}</span>
+    return open ?
+        <p>&#10004;</p>
+        :
+        <p>&#10007;</p>
 }
 
 function Rooms({user}) {
@@ -39,18 +42,18 @@ function Rooms({user}) {
     }, [])
 
     return (
-        <table>
+        <table className="">
             <tbody>
-            <tr>
-                <th>Room</th>
-                <th>Opponent</th>
-                <th>Open</th>
+            <tr className="p-4">
+                <th className="px-4">Room</th>
+                <th className="px-4">Opponent</th>
+                <th className="px-4">Open</th>
             </tr>
             {roomList.map(e => (
-                <tr key={e.name} onClick={() => {window.open(`/chessboard?room=${e.name}&user=${user}&owner=${e.owner}`)}}>
-                    <td>{e.name}</td>
-                    <td>{e.owner}</td>
-                    <td> <RoomOpenStatus room={e.name}></RoomOpenStatus> </td>
+                <tr  key={e.name} onClick={() => {window.open(`/chessboard?room=${e.name}&user=${user}&owner=${e.owner}`)}}>
+                    <td className="px-4 text-center">{e.name}</td>
+                    <td className="px-4 text-center">{e.owner}</td>
+                    <td className="px-4 text-center"><RoomOpenStatus room={e.name}></RoomOpenStatus></td>
                 </tr>
             ))}
             </tbody>
@@ -68,13 +71,20 @@ function CreateRoom({snr, user}) {
     }
 
     return (
-        <div className="flex flex-col">
-            <div>
-                <input type="text" onChange={(e) => {setContent(e.target.value)}}/>
-            </div>
-            <div className="flex flex-row gap-1">
-                <button onClick={handleClick}>Create Room</button>
-                <button onClick={() => snr(false)}>Cancel</button>
+        <div className="flex flex-col gap-1 w-64">
+            <input
+                type="text"
+                placeholder="Room name"
+                className="w-full"
+                onChange={(e) => { setContent(e.target.value); }}
+            />
+            <div className="flex flex-row gap-1 w-full">
+                <button type="button" className="flex-1 w-[5vw] hover:border-white hover:text-white hover:cursor-pointer hover:animate-pulse transition-all" onClick={handleClick}>
+                    Create Room
+                </button>
+                <button type="button" className="flex-1 w-[5vw] hover:border-white hover:text-white hover:cursor-pointer hover:animate-pulse transition-all" onClick={() => snr(false)}>
+                    Cancel
+                </button>
             </div>
         </div>
     )
@@ -83,9 +93,12 @@ function CreateRoom({snr, user}) {
 function UserRequest({su}) {
     const [content, setContent] = useState("")
     return (
-        <div>
-            <input type="text" onChange={(e) => {setContent(e.target.value)}}/>
-            <button onClick={() => {su(content)}}>Accept</button>
+        <div className="h-full flex flex-col justify-center items-center gap-2">
+            <input type=""
+                   placeholder="Username"
+                   onChange={(e) => {setContent(e.target.value)
+            }}/>
+            <button onClick={() => {su(content)}} className="w-[5vw] hover:w-[6vw] hover:cursor-pointer hover:animate-pulse transition-all">Enter</button>
         </div>
     )
 }
@@ -94,11 +107,12 @@ function RoomList({u}) {
     const [newRoom, setNewRoom] = useState(false);
 
     return (
-        <div>
-            <h1>Room list</h1>
+        <div className="h-full flex flex-col gap-4">
             <div>
                 <Rooms user={u}></Rooms>
-                <button onClick={() => {setNewRoom(true)}}>New room</button>
+            </div>
+            <div className="h-full flex flex-col gap-4">
+                <button onClick={() => {setNewRoom(true)}} className="w-[5vw] hover:border-white hover:text-white hover:cursor-pointer hover:animate-pulse transition-all">New room</button>
                 {newRoom ? <CreateRoom snr={setNewRoom} user={u}></CreateRoom> : null}
             </div>
         </div>
@@ -108,8 +122,16 @@ function RoomList({u}) {
 export default function Home() {
     const [user, setUser] = useState("")
     return (
-        <div>
-            {user === "" ? <UserRequest su={setUser}></UserRequest> : <RoomList u={user}></RoomList>}
+        <div className="relative h-screen w-full overflow-hidden">
+            <div className="relative z-10 h-full w-full flex flex-col items-center justify-center">
+                <h1 className="absolute top-[12vh] w-full text-center text-[6vw] nunito-sans-def">
+                    Chess.
+                </h1>
+
+                <div>
+                    {user === "" ? <UserRequest su={setUser} /> : <RoomList u={user} />}
+                </div>
+            </div>
         </div>
     )
 }

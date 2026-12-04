@@ -2,7 +2,8 @@
 
 @layer base {
     body {
-        background-color: #857446;
+
+        background: radial-gradient(#e8b982, #7B542F);
     }
 
     table, th, td {
@@ -10,6 +11,18 @@
     }
 
     button {
-        border: 1px solid black
+        border: 1px solid black;
+    }
+
+    input {
+        border: 1px solid black;
+        padding: 5px;
+    }
+
+    .nunito-sans-def {
+        font-family: "EB Garamond", serif;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
     }
 }
