@@ -260,6 +260,7 @@ function evaluateBoardStatus(board, activeTurn) {
     if (!canMove) {
         if (inCheck) {
             const winner = activeTurn === "white" ? "black" : "white"
+
             return { status: "checkmate", winner, checkedColor: activeTurn }
         }
     }
