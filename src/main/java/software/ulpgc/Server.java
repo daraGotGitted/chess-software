@@ -59,6 +59,16 @@ public class Server {
                 ctx.result("Added");
             });
 
+            config.routes.post("api/save", ctx -> {
+                String roomId = ctx.queryParam("room");
+                String owner = ctx.queryParam("owner");
+                String user = ctx.queryParam("user");
+                String winner = ctx.queryParam("winner");
+                ChessDB.addMatch(roomId, owner, user, winner);
+                ctx.status(200);
+                ctx.result("Added");
+            });
+
             config.routes.get("api/room/{roomId}", ctx -> {
                 String roomId = ctx.pathParam("roomId");
                 List<WsContext> players = rooms.get(roomId);

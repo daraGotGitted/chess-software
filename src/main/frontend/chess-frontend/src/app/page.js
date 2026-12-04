@@ -65,9 +65,9 @@ function CreateRoom({snr, user}) {
     const [content, setContent] = useState("")
 
     function handleClick() {
-        fetch(`/api/rooms?room=${content}&owner=${user}`, {"method":"post"})
+        fetch(`/api/rooms?room=${content}&owner=${user}&user=${user}`, {"method":"post"})
         snr(false)
-        window.open(`/chessboard?room=${content}&owner=${user}`)
+        window.open(`/chessboard?room=${content}&owner=${user}&user=${user}`)
     }
 
     return (
@@ -112,7 +112,7 @@ function RoomList({u}) {
                 <Rooms user={u}></Rooms>
             </div>
             <div className="h-full flex flex-col gap-4">
-                <button onClick={() => {setNewRoom(true)}} className="w-[5vw] hover:border-white hover:text-white hover:cursor-pointer hover:animate-pulse transition-all">New room</button>
+                <button onClick={() => {setNewRoom(true)}} className="w-full hover:border-white hover:text-white hover:cursor-pointer hover:animate-pulse transition-all">New room</button>
                 {newRoom ? <CreateRoom snr={setNewRoom} user={u}></CreateRoom> : null}
             </div>
         </div>

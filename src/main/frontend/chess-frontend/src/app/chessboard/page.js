@@ -265,7 +265,7 @@ function evaluateBoardStatus(board, activeTurn) {
         }
     }
 
-    if (inCheck) {
+    if (inCheck) {º
         return { status: "check", winner: null, checkedColor: activeTurn }
     }
 
@@ -454,6 +454,25 @@ function MatchRecord({ record, gameStatus }) {
     );
 }
 
+function SaveOnCheckMate({gameStatus}) {
+    const searchParams = useSearchParams()
+
+    useEffect(() => {
+        if(gameStatus.status !== "checkmate") return
+
+        const owner = searchParams.get("owner")
+        const user = searchParams.get("user")
+        const roomId = searchParams.get("room")
+
+
+        if(owner !== user) {
+            fetch(`api/save?room=${roomId}&owner=${owner}&user=${user}&winner=${gameStatus.winner}`, {method:"post"})
+        }
+    }, [gameStatus.status])
+
+    return null
+}
+
 export default function Home() {
     const [moveRecord, setMoveRecord] = useState([])
     const [gameStatus, setGameStatus] = useState({
@@ -491,7 +510,9 @@ export default function Home() {
                     </fieldset>
                 </div>
             </div>
+            <Suspense>
+                <SaveOnCheckMate gameStatus={gameStatus}/>
+            </Suspense>
         </div>
-
     )
 }

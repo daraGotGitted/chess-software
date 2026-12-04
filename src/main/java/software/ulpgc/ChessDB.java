@@ -34,4 +34,13 @@ public class ChessDB {
         s.setString(1, roomId);
         s.executeUpdate();
     }
+
+    public static void addMatch(String roomId, String owner, String user, String winner) throws SQLException {
+        PreparedStatement s = conn.prepareStatement("INSERT INTO matches(name, owner, opp, winner) VALUES (?, ?, ?, ?)");
+        s.setString(1, roomId);
+        s.setString(2, owner);
+        s.setString(3, user);
+        s.setString(4, winner);
+        s.executeUpdate();
+    }
 }
