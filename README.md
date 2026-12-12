@@ -6,7 +6,7 @@ entre usuarios.
 
 # Cómo compilar y ejecutar
 Crea la base de datos desde la ruta *backend/data*
-`sqlite3 cp.db < schema.sql`
+`sqlite3 chess.db < schema.sql`
 
 Desde la raíz del proyecto compila el backend `mvn package -f pom.xml` <br> 
 Desde la raíz del proyecto compila y ejecuta el docker `docker compose up --build -d`
