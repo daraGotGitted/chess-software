@@ -1,17 +1,17 @@
-IS2 - Chess software
+# IS2 - Chess software
 
-# Objetivo de la entrega
+## Objetivo de la entrega
 Este proyecto plantea el desarrollo de un sistema para crear salas de ajedrez y jugar partidas
 entre usuarios.
 
-# Cómo compilar y ejecutar
+## Cómo compilar y ejecutar
 Crea la base de datos desde la ruta *backend/data*
 `sqlite3 chess.db < schema.sql`
 
 Desde la raíz del proyecto compila el backend `mvn package -f pom.xml` <br> 
 Desde la raíz del proyecto compila y ejecuta el docker `docker compose up --build -d`
 
-# Dependencias y versión de JDK
+## Dependencias y versión de JDK
 JDK version 27
 
 io.javalin 7.3.0
@@ -19,7 +19,7 @@ org.slf4j 2.0.20
 com.google.code.gson 2.15.0
 org.xerial 3.54.1.0
 
-# Estructura de la entrega
+## Estructura de la entrega
 ```
 .
 ├── backend
@@ -108,19 +108,19 @@ org.xerial 3.54.1.0
 ├── nginx.conf
 └── resources
 ```
-# Arquitectura de sistemas
+## Arquitectura de sistemas
 - Java backend con Javalin como servidor http
 - NextJS React como frontend
 - SQLite como BBDD 
 
-# Arquitectura hexagonal del backend
+## Arquitectura hexagonal del backend
 Se cumple una arquitectura hexagonal para el backend basado en puertos y modelos
 
-# Cómo ejecutar backend y frontend
+## Cómo ejecutar backend y frontend
 El frontend puede ser ejecutado de manera independiente desde src/frontend/chess-frontend ejecutando `npm run start` previamente compilando con `npm run build`<br>
 El backend puede ser ejecutado desde src/backend con `java -jar {app_name}.jar` habiendo previamente compilado con las instrucciones anteriormente mencionadas<br>
 
-# Modelo de datos usado para usuarios, salas, partidas y movimientos
+## Modelo de datos usado para usuarios, salas, partidas y movimientos
 
 ```
 CREATE TABLE IF NOT EXISTS 'matches' (
@@ -138,10 +138,10 @@ CREATE TABLE IF NOT EXISTS rooms (
 );
 ```
 
-# Mecanismo para conectar usuarios
+## Mecanismo para conectar usuarios
 Los usuarios se conectan y comunican con tecnología websocket.
 
-# Funcionamiento
+## Funcionamiento
 
 https://github.com/user-attachments/assets/db38e0bb-ffb7-48d7-a179-0eeef8e37144
 
