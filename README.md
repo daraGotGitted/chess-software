@@ -142,3 +142,4 @@ CREATE TABLE IF NOT EXISTS rooms (
 Los usuarios se conectan y comunican con tecnología websocket.
 
 # Funcionamiento
+<video src="https://github.com/daraGotGitted/media/raw/refs/heads/main/2026-12-12%2016-09-52.mp4" width="300" />
